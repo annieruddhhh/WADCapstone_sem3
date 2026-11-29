@@ -1,0 +1,29 @@
+{% extends "website/base.html" %}
+{% load snap_tags %}
+{% block title %}Edit profile{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+  <form method="post" enctype="multipart/form-data" class="card form-card" novalidate>
+    {% csrf_token %}
+    <h1>Edit profile</h1>
+    <div class="edit-avatar">
+      {% avatar user 64 %}
+      <div>
+        <strong>{{ user.username }}</strong><br>
+        <label for="{{ pform.avatar.id_for_label }}" class="text-link">Change profile photo</label>
+        <input type="file" name="avatar" id="{{ pform.avatar.id_for_label }}" accept="image/*" class="file-input">
+        {% for err in pform.avatar.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+      </div>
+    </div>
+    {% include "website/partials/field.html" with field=pform.full_name %}
+    {% include "website/partials/field.html" with field=aform.email %}
+    {% include "website/partials/field.html" with field=pform.website %}
+    {% include "website/partials/field.html" with field=pform.bio %}
+    <div class="form-actions">
+      <a href="{% url 'profile' user.username %}" class="btn btn-grey">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save changes</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

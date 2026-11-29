@@ -1,0 +1,34 @@
+{% extends "website/base.html" %}
+{% load snap_tags %}
+{% block title %}Create new post{% endblock %}
+
+{% block content %}
+<div class="container narrow-wide">
+  <form method="post" enctype="multipart/form-data" class="card create-card" novalidate>
+    {% csrf_token %}
+    <div class="list-head">
+      <a href="{% url 'home' %}" class="icon-btn" title="Cancel">{% icon 'close' 22 %}</a>
+      <h1>Create new post</h1>
+      <button type="submit" class="text-btn">Share</button>
+    </div>
+    <div class="create-body">
+      <label class="drop-zone{% if form.image.errors %} has-error{% endif %}" for="{{ form.image.id_for_label }}">
+        <img class="preview" alt="Selected image preview" hidden>
+        <span class="drop-hint">
+          {% icon 'camera' 64 %}
+          <span>Choose a photo from your computer</span>
+          <span class="btn btn-primary btn-sm">Select from computer</span>
+        </span>
+        <input type="file" name="image" id="{{ form.image.id_for_label }}" accept="image/*" class="sr-only" data-preview required>
+      </label>
+      <div class="create-fields">
+        <div class="post-user">{% avatar user 28 %} <strong>{{ user.username }}</strong></div>
+        {% for err in form.image.errors %}<p class="field-error">{{ err }}</p>{% endfor %}
+        {% include "website/partials/field.html" with field=form.caption %}
+        {% include "website/partials/field.html" with field=form.location %}
+        <button type="submit" class="btn btn-primary btn-block">Share post</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

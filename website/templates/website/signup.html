@@ -1,0 +1,28 @@
+{% extends "website/base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <a href="{% url 'home' %}" class="wordmark big" aria-label="Back to home">Snapgram</a>
+    <p class="hero-tagline">Sign up to see photos and videos from your friends.</p>
+
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {% include "website/partials/field.html" with field=form.email %}
+      {% include "website/partials/field.html" with field=form.full_name %}
+      {% include "website/partials/field.html" with field=form.username %}
+      {% include "website/partials/field.html" with field=form.password1 %}
+      {% include "website/partials/field.html" with field=form.password2 %}
+      <p class="fine-print">Passwords are hashed with Django's authentication system and are never stored as plain text. Use at least 8 characters.</p>
+      <button type="submit" class="btn btn-primary btn-block">Sign up</button>
+    </form>
+  </div>
+
+  <div class="card auth-alt">
+    <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+  </div>
+  <p class="center"><a href="{% url 'home' %}" class="text-link">← Back to Home</a></p>
+</div>
+{% endblock %}

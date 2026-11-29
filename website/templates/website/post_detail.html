@@ -1,0 +1,108 @@
+{% extends "website/base.html" %}
+{% load snap_tags %}
+{% block title %}{{ post.author.username }} on Snapgram{% if post.caption %}: “{{ post.caption|truncatechars:40 }}”{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <article class="post-detail card" id="post-{{ post.pk }}">
+    <div class="pd-media post-media" data-double-like="{{ post.pk }}">
+      <img src="{{ post.image.url }}" alt="Photo by {{ post.author.username }}">
+      <span class="burst" aria-hidden="true">{% icon 'heart' 110 True %}</span>
+    </div>
+
+    <div class="pd-side">
+      <header class="post-head">
+        <a href="{% url 'profile' post.author.username %}" class="post-user">
+          {% avatar post.author 32 True %}
+          <span><strong>{{ post.author.username }}</strong>{% if post.author.profile.is_verified %}<span class="verified" title="Verified">{% icon 'check' 10 %}</span>{% endif %}
+            {% if post.location %}<small class="post-loc"><a href="{% url 'explore' %}?q={{ post.location|urlencode }}">{{ post.location }}</a></small>{% endif %}
+          </span>
+        </a>
+        {% if user.is_authenticated and user != post.author %}
+          <form method="post" action="{% url 'follow_toggle' post.author.username %}">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button class="text-btn {% if is_following %}muted{% endif %}" type="submit">{% if is_following %}Following{% else %}Follow{% endif %}</button>
+          </form>
+        {% elif user == post.author %}
+          <form method="post" action="{% url 'post_delete' post.pk %}" data-confirm="Delete this post? This cannot be undone.">{% csrf_token %}
+            <button class="text-btn danger" type="submit">Delete</button>
+          </form>
+        {% endif %}
+      </header>
+
+      <div class="pd-comments">
+        {% if post.caption %}
+          <div class="pd-comment">
+            {% avatar post.author 32 %}
+            <div>
+              <p><a href="{% url 'profile' post.author.username %}"><strong>{{ post.author.username }}</strong></a> {{ post.caption|linkify|linebreaksbr }}</p>
+              <span class="muted small">{{ post.created_at|short_ago }}</span>
+            </div>
+          </div>
+        {% endif %}
+        {% for c in comments %}
+          <div class="pd-comment">
+            <a href="{% url 'profile' c.author.username %}">{% avatar c.author 32 %}</a>
+            <div class="grow">
+              <p><a href="{% url 'profile' c.author.username %}"><strong>{{ c.author.username }}</strong></a> {{ c.text|linkify }}</p>
+              <span class="muted small">{{ c.created_at|short_ago }}</span>
+            </div>
+            {% if user == c.author or user == post.author %}
+              <form method="post" action="{% url 'comment_delete' c.pk %}" data-confirm="Delete this comment?">{% csrf_token %}
+                <button class="icon-btn muted" type="submit" title="Delete comment">{% icon 'close' 14 %}</button>
+              </form>
+            {% endif %}
+          </div>
+        {% empty %}
+          {% if not post.caption %}
+            <div class="empty-comments">
+              <h3>No comments yet.</h3>
+              <p class="muted">Start the conversation.</p>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="pd-foot">
+        <div class="post-actions">
+          <form method="post" action="{% url 'post_like' post.pk %}" class="js-like" data-post="{{ post.pk }}">{% csrf_token %}
+            <button type="submit" class="icon-btn like-btn {% if post.is_liked %}liked{% endif %}" aria-pressed="{% if post.is_liked %}true{% else %}false{% endif %}" title="Like">
+              <span class="when-off">{% icon 'heart' 24 %}</span><span class="when-on">{% icon 'heart' 24 True %}</span>
+            </button>
+          </form>
+          <label for="comment-input" class="icon-btn" title="Comment">{% icon 'comment' 24 %}</label>
+          {% if user.is_authenticated and user != post.author %}
+            <a href="{% url 'thread' post.author.username %}" class="icon-btn" title="Message">{% icon 'share' 24 %}</a>
+          {% endif %}
+          <form method="post" action="{% url 'post_save' post.pk %}" class="js-save push-right" data-post="{{ post.pk }}">{% csrf_token %}
+            <button type="submit" class="icon-btn save-btn {% if post.is_saved %}saved{% endif %}" aria-pressed="{% if post.is_saved %}true{% else %}false{% endif %}" title="Save">
+              <span class="when-off">{% icon 'save' 24 %}</span><span class="when-on">{% icon 'save' 24 True %}</span>
+            </button>
+          </form>
+        </div>
+        <p class="likes"><strong><span data-like-count="{{ post.pk }}">{{ post.like_count|compact }}</span> likes</strong></p>
+        <p class="muted small upper">{{ post.created_at|date:"F j, Y" }}</p>
+
+        {% if user.is_authenticated %}
+          <form method="post" class="inline-comment bordered" novalidate>{% csrf_token %}
+            <label for="comment-input" class="sr-only">Add a comment</label>
+            <input id="comment-input" type="text" name="text" placeholder="Add a comment…" maxlength="500" autocomplete="off" required>
+            <button type="submit" class="text-btn">Post</button>
+          </form>
+        {% else %}
+          <p class="login-to-comment"><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to like or comment.</p>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+
+  {% if more_posts %}
+    <section class="section">
+      <div class="section-head">
+        <h2 class="muted">More posts from <a href="{% url 'profile' post.author.username %}">{{ post.author.username }}</a></h2>
+      </div>
+      {% include "website/partials/post_grid.html" with posts=more_posts %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

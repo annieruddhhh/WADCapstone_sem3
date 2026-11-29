@@ -1,0 +1,56 @@
+{% extends "website/base.html" %}
+{% load snap_tags %}
+{% block title %}{% if tag %}#{{ tag }}{% elif query %}Search: {{ query }}{% else %}Explore{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <form class="explore-search" action="{% url 'explore' %}" method="get" role="search">
+    {% icon 'search' 18 %}
+    <label for="explore-q" class="sr-only">Search users, places or captions</label>
+    <input id="explore-q" type="search" name="q" value="{{ query }}" placeholder="Search users, places, captions…">
+    <button class="btn btn-primary btn-sm" type="submit">Search</button>
+  </form>
+
+  <div class="chips">
+    <a class="chip {% if not tag and not query %}chip-active{% endif %}" href="{% url 'explore' %}">All</a>
+    {% for t, count in top_tags %}
+      <a class="chip {% if t == tag %}chip-active{% endif %}" href="{% url 'explore' %}?tag={{ t }}">#{{ t }}</a>
+    {% endfor %}
+  </div>
+
+  {% if tag %}
+    <div class="tag-header">
+      <div class="tag-circle">#</div>
+      <div>
+        <h1>#{{ tag }}</h1>
+        <p class="muted"><strong>{{ page_obj.paginator.count }}</strong> post{{ page_obj.paginator.count|pluralize }}</p>
+      </div>
+    </div>
+  {% elif query %}
+    <h1 class="page-title">Results for “{{ query }}”</h1>
+    {% if users %}
+      <h2 class="sub-title">Accounts</h2>
+      <div class="user-list card">
+        {% for u in users %}
+          <a class="user-row" href="{% url 'profile' u.username %}">
+            {% avatar u 44 %}
+            <span class="grow"><strong>{{ u.username }}</strong><br><span class="muted">{{ u.profile.display_name }}</span></span>
+            <span class="muted small">View →</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <h2 class="sub-title">Posts</h2>
+  {% endif %}
+
+  {% include "website/partials/post_grid.html" with posts=page_obj empty_title="Nothing found" empty_text="Try another search or pick a category above." %}
+
+  {% if page_obj.has_other_pages %}
+    <nav class="pager" aria-label="Explore pages">
+      {% if page_obj.has_previous %}<a class="btn btn-outline btn-sm" href="?{% if tag %}tag={{ tag }}&{% elif query %}q={{ query|urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %}
+      <span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}<a class="btn btn-outline btn-sm" href="?{% if tag %}tag={{ tag }}&{% elif query %}q={{ query|urlencode }}&{% endif %}page={{ page_obj.next_page_number }}">Next →</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

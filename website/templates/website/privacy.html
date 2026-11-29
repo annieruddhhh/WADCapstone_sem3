@@ -1,0 +1,26 @@
+{% extends "website/base.html" %}
+{% block title %}Privacy Policy{% endblock %}
+
+{% block content %}
+<div class="container narrow-wide prose">
+  <h1 class="page-title">Privacy Policy</h1>
+  <p class="lead">Snapgram is a student demo project. This page explains what the demo stores.</p>
+  <div class="card pad-lg">
+    <h2>What we store</h2>
+    <ul>
+      <li>Your username, full name, email and profile details you enter.</li>
+      <li>Your password — only as a salted hash created by Django. It is never stored in plain text.</li>
+      <li>Photos, captions, comments, likes, follows and messages you create.</li>
+    </ul>
+    <h2>Who can see it</h2>
+    <ul>
+      <li>Posts and profiles are public within the demo.</li>
+      <li>Direct messages are visible only to the two people in the conversation (and site administrators).</li>
+      <li>Your saved posts are visible only to you.</li>
+    </ul>
+    <h2>Cookies</h2>
+    <p>The site uses a session cookie to keep you logged in and a CSRF cookie to protect forms. No tracking or advertising cookies are used.</p>
+  </div>
+  <p class="center"><a href="{% url 'home' %}" class="btn btn-outline">Back to Home</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "website/base.html" %}
+{% load static snap_tags %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-phones" aria-hidden="true">
+    <div class="phone phone-back">
+      {% with featured_posts.1 as p %}{% if p %}<img src="{{ p.image.url }}" alt="">{% endif %}{% endwith %}
+    </div>
+    <div class="phone phone-front">
+      <div class="phone-bar"><span class="wordmark small">Snapgram</span></div>
+      {% with featured_posts.0 as p %}{% if p %}<img src="{{ p.image.url }}" alt="">{% endif %}{% endwith %}
+      <div class="phone-actions">{% icon 'heart' 16 True %} {% icon 'comment' 16 %} {% icon 'share' 16 %}</div>
+    </div>
+  </div>
+
+  <div class="hero-panel">
+    <div class="card auth-card">
+      <h1 class="wordmark big">Snapgram</h1>
+      <p class="hero-tagline">Capture it. Share it. See what your friends are up to.</p>
+      <a href="{% url 'signup' %}" class="btn btn-primary btn-block">Create new account</a>
+      <div class="or"><span>OR</span></div>
+      <a href="{% url 'login' %}" class="btn btn-outline btn-block">Log in</a>
+      <a href="{% url 'explore' %}" class="small-link">Just browsing? Explore public posts →</a>
+    </div>
+    <div class="card auth-alt">
+      <p>Demo project built with <strong>Django</strong>. <a href="{% url 'about' %}">Learn more</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Trending categories</h2>
+    <a href="{% url 'explore' %}" class="text-link">See all</a>
+  </div>
+  <div class="chips">
+    {% for tag, count in top_tags %}
+      <a class="chip" href="{% url 'explore' %}?tag={{ tag }}">#{{ tag }} <span class="muted">{{ count }}</span></a>
+    {% empty %}
+      <p class="muted">No hashtags yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Featured posts</h2>
+    <a href="{% url 'explore' %}" class="text-link">Explore more</a>
+  </div>
+  {% include "website/partials/post_grid.html" with posts=featured_posts empty_title="No posts yet" empty_text="Run the seed command to load demo content." %}
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Popular creators</h2>
+  </div>
+  <div class="creator-row">
+    {% for u in creators %}
+      <a class="creator-card card" href="{% url 'profile' u.username %}">
+        {% avatar u 72 True %}
+        <strong>{{ u.username }}</strong>
+        <span class="muted">{{ u.profile.display_name }}</span>
+        <span class="muted small">{{ u.n_followers }} follower{{ u.n_followers|pluralize }}</span>
+        <span class="btn btn-primary btn-sm">View profile</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

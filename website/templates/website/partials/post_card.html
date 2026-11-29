@@ -1,0 +1,62 @@
+{% load snap_tags %}
+<article class="post-card" id="post-{{ post.pk }}">
+  <header class="post-head">
+    <a href="{% url 'profile' post.author.username %}" class="post-user">
+      {% avatar post.author 32 True %}
+      <span class="post-user-text">
+        <span><strong>{{ post.author.username }}</strong>{% if post.author.profile.is_verified %}<span class="verified" title="Verified">{% icon 'check' 10 %}</span>{% endif %}<span class="muted"> • {{ post.created_at|short_ago }}</span></span>
+        {% if post.location %}<small class="post-loc">{{ post.location }}</small>{% endif %}
+      </span>
+    </a>
+    <a href="{{ post.get_absolute_url }}" class="icon-btn" title="Open post">{% icon 'more' 22 %}</a>
+  </header>
+
+  <div class="post-media" data-double-like="{{ post.pk }}">
+    <img src="{{ post.image.url }}" alt="Photo by {{ post.author.username }}{% if post.caption %}: {{ post.caption|truncatechars:80 }}{% endif %}" loading="lazy">
+    <span class="burst" aria-hidden="true">{% icon 'heart' 96 True %}</span>
+  </div>
+
+  <div class="post-actions">
+    <form method="post" action="{% url 'post_like' post.pk %}" class="js-like" data-post="{{ post.pk }}">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}#post-{{ post.pk }}">
+      <button type="submit" class="icon-btn like-btn {% if post.is_liked %}liked{% endif %}" aria-pressed="{% if post.is_liked %}true{% else %}false{% endif %}" title="Like">
+        <span class="when-off">{% icon 'heart' 24 %}</span><span class="when-on">{% icon 'heart' 24 True %}</span>
+      </button>
+    </form>
+    <span class="action-count" data-like-count="{{ post.pk }}">{{ post.like_count|compact }}</span>
+
+    <a href="{{ post.get_absolute_url }}#comment-input" class="icon-btn" title="Comment">{% icon 'comment' 24 %}</a>
+    <a href="{{ post.get_absolute_url }}" class="action-count">{{ post.comment_count|compact }}</a>
+
+    {% if user.is_authenticated and user != post.author %}
+      <a href="{% url 'thread' post.author.username %}" class="icon-btn" title="Send to {{ post.author.username }}">{% icon 'share' 24 %}</a>
+    {% else %}
+      <a href="{% url 'inbox' %}" class="icon-btn" title="Share">{% icon 'share' 24 %}</a>
+    {% endif %}
+
+    <form method="post" action="{% url 'post_save' post.pk %}" class="js-save push-right" data-post="{{ post.pk }}">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}#post-{{ post.pk }}">
+      <button type="submit" class="icon-btn save-btn {% if post.is_saved %}saved{% endif %}" aria-pressed="{% if post.is_saved %}true{% else %}false{% endif %}" title="Save">
+        <span class="when-off">{% icon 'save' 24 %}</span><span class="when-on">{% icon 'save' 24 True %}</span>
+      </button>
+    </form>
+  </div>
+
+  <div class="post-body">
+    <p class="caption">
+      <a href="{% url 'profile' post.author.username %}"><strong>{{ post.author.username }}</strong></a>{% if post.author.profile.is_verified %}<span class="verified" title="Verified">{% icon 'check' 10 %}</span>{% endif %}
+      {% if post.caption %}{{ post.caption|linkify|linebreaksbr }}{% endif %}
+    </p>
+    {% if post.comment_count %}
+      <a href="{{ post.get_absolute_url }}" class="muted view-comments">View all {{ post.comment_count }} comment{{ post.comment_count|pluralize }}</a>
+    {% endif %}
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'post_detail' post.pk %}" class="inline-comment">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}#post-{{ post.pk }}">
+        <label for="c-{{ post.pk }}" class="sr-only">Add a comment</label>
+        <input id="c-{{ post.pk }}" type="text" name="text" placeholder="Add a comment…" maxlength="500" autocomplete="off" required>
+        <button type="submit" class="text-btn">Post</button>
+      </form>
+    {% endif %}
+  </div>
+</article>

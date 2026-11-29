@@ -1,0 +1,27 @@
+{% extends "website/base.html" %}
+{% load snap_tags %}
+{% block title %}Add to your story{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+  <form method="post" enctype="multipart/form-data" class="card create-card" novalidate>
+    {% csrf_token %}
+    <div class="list-head">
+      <a href="{% url 'home' %}" class="icon-btn" title="Cancel">{% icon 'close' 22 %}</a>
+      <h1>Add to your story</h1>
+      <button type="submit" class="text-btn">Share</button>
+    </div>
+    <label class="drop-zone tall{% if form.image.errors %} has-error{% endif %}" for="{{ form.image.id_for_label }}">
+      <img class="preview" alt="Selected story preview" hidden>
+      <span class="drop-hint">
+        {% icon 'camera' 64 %}
+        <span>Stories disappear after 24 hours</span>
+        <span class="btn btn-primary btn-sm">Select photo</span>
+      </span>
+      <input type="file" name="image" id="{{ form.image.id_for_label }}" accept="image/*" class="sr-only" data-preview required>
+    </label>
+    {% for err in form.image.errors %}<p class="field-error pad">{{ err }}</p>{% endfor %}
+    <div class="pad"><button type="submit" class="btn btn-primary btn-block">Share to story</button></div>
+  </form>
+</div>
+{% endblock %}

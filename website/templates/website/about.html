@@ -1,0 +1,32 @@
+{% extends "website/base.html" %}
+{% load snap_tags %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+<div class="container narrow-wide prose">
+  <section class="about-hero card">
+    <span class="wordmark big">Snapgram</span>
+    <p class="lead">A photo-sharing web app built with Django as a mini project — inspired by the layout and experience of popular social apps, with its own branding.</p>
+    <div class="about-stats">
+      <div><strong>{{ stats.users }}</strong><span>members</span></div>
+      <div><strong>{{ stats.posts }}</strong><span>posts</span></div>
+      <div><strong>{{ stats.comments }}</strong><span>comments</span></div>
+    </div>
+  </section>
+
+  <h2>What you can do</h2>
+  <div class="feature-grid">
+    <div class="card feature">{% icon 'camera' 28 %}<h3>Share photos</h3><p>Upload pictures with captions, #hashtags, @mentions and a location.</p></div>
+    <div class="card feature">{% icon 'heart' 28 %}<h3>Like &amp; comment</h3><p>Double-tap a photo to like it, leave comments and save posts for later.</p></div>
+    <div class="card feature">{% icon 'user' 28 %}<h3>Follow people</h3><p>Build your home feed by following friends and creators.</p></div>
+    <div class="card feature">{% icon 'messages' 28 %}<h3>Direct messages</h3><p>Chat privately one-to-one and reply to stories.</p></div>
+    <div class="card feature">{% icon 'plus' 28 %}<h3>Stories</h3><p>Post moments that disappear after 24 hours.</p></div>
+    <div class="card feature">{% icon 'explore' 28 %}<h3>Explore</h3><p>Discover trending hashtags, search accounts and places.</p></div>
+  </div>
+
+  <h2>Built with</h2>
+  <p>Python · Django (views, URL routing, template inheritance, ORM models, forms, built-in authentication with hashed passwords, messages framework) · SQLite · HTML5 · CSS3 · vanilla JavaScript.</p>
+
+  <p class="center"><a href="{% url 'explore' %}" class="btn btn-primary">Start exploring</a> <a href="{% url 'help' %}" class="btn btn-outline">Help Center</a></p>
+</div>
+{% endblock %}

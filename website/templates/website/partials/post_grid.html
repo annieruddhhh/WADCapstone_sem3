@@ -1,0 +1,18 @@
+{% load snap_tags %}
+<div class="post-grid">
+  {% for post in posts %}
+    <a href="{{ post.get_absolute_url }}" class="grid-item" aria-label="Open post by {{ post.author.username }}">
+      <img src="{{ post.image.url }}" alt="Photo by {{ post.author.username }}" loading="lazy">
+      <span class="grid-overlay">
+        <span>{% icon 'heart' 20 True %} {{ post.like_count|compact }}</span>
+        <span>{% icon 'comment' 20 True %} {{ post.comment_count|compact }}</span>
+      </span>
+    </a>
+  {% empty %}
+    <div class="empty-state">
+      <div class="empty-icon">{% icon 'camera' 40 %}</div>
+      <h3>{{ empty_title|default:"No posts yet" }}</h3>
+      {% if empty_text %}<p class="muted">{{ empty_text }}</p>{% endif %}
+    </div>
+  {% endfor %}
+</div>

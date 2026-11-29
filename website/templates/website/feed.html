@@ -1,0 +1,92 @@
+{% extends "website/base.html" %}
+{% load snap_tags %}
+{% block title %}Home{% endblock %}
+{% block main_class %}feed-main{% endblock %}
+
+{% block content %}
+<div class="feed-layout">
+  <div class="feed-col">
+    {% if story_users %}
+      <div class="stories-wrap">
+        <button type="button" class="stories-arrow left" data-stories-scroll="-1" aria-label="Previous stories" hidden>{% icon 'chevron-left' 14 %}</button>
+        <div class="stories" aria-label="Stories" data-stories>
+          {% for u in story_users %}
+            <a href="{% url 'story_view' u.username %}" class="story">
+              {% avatar u 62 True %}
+              <span class="story-name">{% if u == user %}Your story{% else %}{{ u.username|truncatechars:10 }}{% endif %}</span>
+            </a>
+          {% endfor %}
+        </div>
+        <button type="button" class="stories-arrow right" data-stories-scroll="1" aria-label="More stories" hidden>{% icon 'chevron' 14 %}</button>
+      </div>
+    {% endif %}
+
+    <div class="feed-posts">
+      {% for post in page_obj %}
+        {% include "website/partials/post_card.html" %}
+      {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon">{% icon 'camera' 40 %}</div>
+          <h3>Your feed is empty</h3>
+          <p class="muted">Follow people to see their photos here, or share your first post.</p>
+          <p><a href="{% url 'explore' %}" class="btn btn-primary">Find people</a> <a href="{% url 'post_create' %}" class="btn btn-outline">Create post</a></p>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav class="pager" aria-label="Feed pages">
+        {% if page_obj.has_previous %}<a class="btn btn-outline btn-sm" href="?page={{ page_obj.previous_page_number }}">← Newer</a>{% endif %}
+        <span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="btn btn-outline btn-sm" href="?page={{ page_obj.next_page_number }}">Older →</a>{% endif %}
+      </nav>
+    {% elif page_obj.object_list %}
+      <div class="caught-up">
+        <span class="caught-icon">{% icon 'check' 28 %}</span>
+        <h3>You're all caught up</h3>
+        <p class="muted">You've seen all new posts. <a href="{% url 'explore' %}">Explore more</a></p>
+      </div>
+    {% endif %}
+  </div>
+
+  <aside class="feed-side">
+    <div class="side-user side-me">
+      <a href="{% url 'profile' user.username %}">{% avatar user 44 %}</a>
+      <div class="grow">
+        <a href="{% url 'profile' user.username %}"><strong>{{ user.username }}</strong></a>
+        <div class="muted">{{ user.profile.display_name }}</div>
+      </div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'login' %}">
+        <button type="submit" class="text-btn small">Switch</button>
+      </form>
+    </div>
+
+    <div class="side-head">
+      <span class="muted"><strong>Suggested for you</strong></span>
+      <a href="{% url 'explore' %}" class="small"><strong>See all</strong></a>
+    </div>
+    {% for u in suggestions %}
+      <div class="side-user">
+        <a href="{% url 'profile' u.username %}">{% avatar u 44 %}</a>
+        <div class="grow">
+          <a href="{% url 'profile' u.username %}"><strong>{{ u.username }}</strong></a>
+          <div class="muted small ellipsis">{% if u.followed_by %}Followed by {{ u.followed_by }}{% else %}Suggested for you{% endif %}</div>
+        </div>
+        <form method="post" action="{% url 'follow_toggle' u.username %}">{% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'home' %}">
+          <button type="submit" class="text-btn small">Follow</button>
+        </form>
+      </div>
+    {% empty %}
+      <p class="muted small">You're following everyone!</p>
+    {% endfor %}
+
+    <p class="side-foot muted small">
+      <a href="{% url 'about' %}">About</a> · <a href="{% url 'help' %}">Help</a> · <a href="{% url 'explore' %}">Explore</a> ·
+      <a href="{% url 'privacy' %}">Privacy</a> · <a href="{% url 'edit_profile' %}">Settings</a>
+    </p>
+    <p class="side-foot muted small">© {% now "Y" %} SNAPGRAM</p>
+  </aside>
+</div>
+{% endblock %}

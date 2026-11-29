@@ -1,0 +1,34 @@
+{% extends "website/base.html" %}
+{% load static %}
+{% block title %}Log in{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <a href="{% url 'home' %}" class="wordmark big" aria-label="Back to home">Snapgram</a>
+    <p class="hero-tagline">Log in to see photos and videos from your friends.</p>
+
+    {% if form.non_field_errors %}
+      <div class="form-alert" role="alert">{{ form.non_field_errors.0 }}</div>
+    {% endif %}
+
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% include "website/partials/field.html" with field=form.login %}
+      {% include "website/partials/field.html" with field=form.password %}
+      <button type="submit" class="btn btn-primary btn-block">Log in</button>
+    </form>
+
+    <div class="or"><span>OR</span></div>
+    <a href="{% url 'explore' %}" class="small-link">Browse public posts without logging in</a>
+    <a href="{% url 'help' %}#password" class="small-link muted">Forgot password?</a>
+  </div>
+
+  <div class="card auth-alt">
+    <p>Don't have an account? <a href="{% url 'signup' %}">Create an account</a></p>
+  </div>
+  <p class="center"><a href="{% url 'home' %}" class="text-link">← Back to Home</a></p>
+</div>
+{% endblock %}

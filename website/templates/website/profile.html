@@ -1,0 +1,68 @@
+{% extends "website/base.html" %}
+{% load snap_tags %}
+{% block title %}{{ profile_user.profile.display_name }} (@{{ profile_user.username }}){% endblock %}
+
+{% block content %}
+<div class="container">
+  <header class="profile-header">
+    <div class="profile-avatar">
+      {% if profile_user.stories.active.exists %}
+        <a href="{% url 'story_view' profile_user.username %}" title="View story">{% avatar profile_user 150 True %}</a>
+      {% else %}
+        {% avatar profile_user 150 %}
+      {% endif %}
+    </div>
+    <section class="profile-info">
+      <div class="profile-top">
+        <h1>{{ profile_user.username }}{% if profile_user.profile.is_verified %}<span class="verified big" title="Verified">{% icon 'check' 12 %}</span>{% endif %}</h1>
+        <div class="profile-buttons">
+          {% if is_owner %}
+            <a href="{% url 'edit_profile' %}" class="btn btn-grey btn-sm">Edit profile</a>
+            <a href="{% url 'story_create' %}" class="btn btn-grey btn-sm">Add story</a>
+          {% elif user.is_authenticated %}
+            <form method="post" action="{% url 'follow_toggle' profile_user.username %}">{% csrf_token %}
+              {% if is_following %}
+                <button class="btn btn-grey btn-sm" type="submit">Following ✓</button>
+              {% else %}
+                <button class="btn btn-primary btn-sm" type="submit">Follow</button>
+              {% endif %}
+            </form>
+            <a href="{% url 'thread' profile_user.username %}" class="btn btn-grey btn-sm">Message</a>
+          {% else %}
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary btn-sm">Follow</a>
+          {% endif %}
+        </div>
+      </div>
+      <ul class="profile-stats">
+        <li><strong>{{ post_count|compact }}</strong> post{{ post_count|pluralize }}</li>
+        <li><a href="{% url 'followers' profile_user.username %}"><strong>{{ follower_count|compact }}</strong> follower{{ follower_count|pluralize }}</a></li>
+        <li><a href="{% url 'following' profile_user.username %}"><strong>{{ following_count|compact }}</strong> following</a></li>
+      </ul>
+      <div class="profile-bio">
+        {% if profile_user.profile.full_name %}<strong>{{ profile_user.profile.full_name }}</strong>{% endif %}
+        {% if profile_user.profile.bio %}<p>{{ profile_user.profile.bio|linkify|linebreaksbr }}</p>{% endif %}
+        {% if profile_user.profile.website %}<a href="{{ profile_user.profile.website }}" class="profile-link" target="_blank" rel="noopener nofollow">{{ profile_user.profile.website|cut:"https://"|cut:"http://" }}</a>{% endif %}
+      </div>
+    </section>
+  </header>
+
+  <nav class="profile-tabs" aria-label="Profile sections">
+    <a href="{% url 'profile' profile_user.username %}" class="{% if tab == 'posts' %}active{% endif %}">{% icon 'grid' 12 %} POSTS</a>
+    {% if is_owner %}
+      <a href="{% url 'profile_saved' profile_user.username %}" class="{% if tab == 'saved' %}active{% endif %}">{% icon 'save' 12 %} SAVED</a>
+    {% endif %}
+    <a href="{% url 'profile_tagged' profile_user.username %}" class="{% if tab == 'tagged' %}active{% endif %}">{% icon 'tag' 12 %} TAGGED</a>
+  </nav>
+
+  {% if tab == 'saved' %}
+    {% include "website/partials/post_grid.html" with empty_title="Save" empty_text="Save photos that you want to see again. Only you can see what you've saved." %}
+  {% elif tab == 'tagged' %}
+    {% include "website/partials/post_grid.html" with empty_title="Photos of you" empty_text="When people mention you in captions, the posts will appear here." %}
+  {% elif is_owner %}
+    {% include "website/partials/post_grid.html" with empty_title="Share photos" empty_text="When you share photos, they will appear on your profile." %}
+    {% if not posts %}<p class="center"><a href="{% url 'post_create' %}" class="btn btn-primary">Share your first photo</a></p>{% endif %}
+  {% else %}
+    {% include "website/partials/post_grid.html" with empty_title="No posts yet" %}
+  {% endif %}
+</div>
+{% endblock %}

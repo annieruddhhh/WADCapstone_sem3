@@ -1,0 +1,72 @@
+{% extends "website/base.html" %}
+{% load snap_tags %}
+{% block title %}{% if other %}{{ other.username }} · Chat{% else %}Inbox{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="card dm{% if other %} dm-open{% endif %}">
+    <aside class="dm-list">
+      <div class="dm-list-head">
+        <strong>{{ user.username }}</strong>
+      </div>
+      <form class="dm-new" method="get" action="{% url 'inbox' %}">
+        <label for="dm-to" class="sr-only">Start a chat with username</label>
+        <input id="dm-to" type="text" name="to" placeholder="New message: enter a username" required>
+        <button class="text-btn" type="submit">Go</button>
+      </form>
+      {% for p in partners %}
+        <a href="{% url 'thread' p.user.username %}" class="dm-item{% if other == p.user %} active{% endif %}{% if p.unread %} unread{% endif %}">
+          {% avatar p.user 48 %}
+          <span class="grow">
+            <strong>{{ p.user.profile.display_name }}</strong>
+            <span class="muted small">{% if p.last.sender == user %}You: {% endif %}{{ p.last.text|truncatechars:28 }} · {{ p.last.created_at|short_ago }}</span>
+          </span>
+          {% if p.unread %}<span class="badge dot static"></span>{% endif %}
+        </a>
+      {% empty %}
+        <p class="muted small pad">No conversations yet. Start one below.</p>
+      {% endfor %}
+      {% if suggestions %}
+        <p class="muted small pad"><strong>Suggested</strong></p>
+        {% for u in suggestions %}
+          <a href="{% url 'thread' u.username %}" class="dm-item">{% avatar u 40 %}<span class="grow"><strong>{{ u.username }}</strong><span class="muted small">{{ u.profile.display_name }}</span></span></a>
+        {% endfor %}
+      {% endif %}
+    </aside>
+
+    <section class="dm-thread">
+      {% if other %}
+        <header class="dm-thread-head">
+          <a href="{% url 'inbox' %}" class="icon-btn dm-back" title="Back to inbox">{% icon 'back' 22 %}</a>
+          <a href="{% url 'profile' other.username %}" class="post-user">{% avatar other 32 %} <strong>{{ other.profile.display_name }}</strong></a>
+        </header>
+        <div class="dm-messages" data-scroll-bottom>
+          <div class="dm-intro">
+            {% avatar other 80 %}
+            <strong>{{ other.profile.display_name }}</strong>
+            <span class="muted">{{ other.username }} · Snapgram</span>
+            <a href="{% url 'profile' other.username %}" class="btn btn-grey btn-sm">View profile</a>
+          </div>
+          {% for m in convo %}
+            <div class="bubble-row{% if m.sender == user %} mine{% endif %}">
+              <p class="bubble" title="{{ m.created_at|date:'M j, g:i A' }}">{{ m.text|linebreaksbr }}</p>
+            </div>
+          {% endfor %}
+        </div>
+        <form method="post" class="dm-compose">{% csrf_token %}
+          <label for="dm-text" class="sr-only">Message</label>
+          <input id="dm-text" type="text" name="text" placeholder="Message…" autocomplete="off" maxlength="1000" required autofocus>
+          <button class="text-btn" type="submit">Send</button>
+        </form>
+      {% else %}
+        <div class="dm-empty">
+          <div class="empty-icon big">{% icon 'messages' 56 %}</div>
+          <h2>Your messages</h2>
+          <p class="muted">Send private photos and messages to a friend.</p>
+          <label for="dm-to" class="btn btn-primary btn-sm">Send message</label>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

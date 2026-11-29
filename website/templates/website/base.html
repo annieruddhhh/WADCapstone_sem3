@@ -1,0 +1,187 @@
+{% load static snap_tags %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Snapgram{% endblock %} • Snapgram</title>
+  <meta name="description" content="Snapgram — share photos and moments with friends. A Django mini project.">
+  <link rel="icon" href="{% static 'website/images/logo-mark.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'website/css/style.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% with url_name=request.resolver_match.url_name %}
+
+{# ---------------- Left icon sidebar (site header / main navigation) ---------------- #}
+<header class="sidenav" aria-label="Snapgram navigation">
+  <a class="sidenav-logo" href="{% url 'home' %}" data-tip="Snapgram home" aria-label="Snapgram home">
+    <img src="{% static 'website/images/logo-mark.svg' %}" alt="Snapgram" width="26" height="26">
+  </a>
+
+  <nav class="sidenav-main" aria-label="Main">
+    <a href="{% url 'home' %}" class="side-link {% if url_name == 'home' %}active{% endif %}" data-tip="Home">
+      {% if url_name == 'home' %}{% icon 'home' 24 True %}{% else %}{% icon 'home' 24 %}{% endif %}<span class="sr-only">Home</span>
+    </a>
+    <a href="{% url 'explore' %}" class="side-link {% if url_name == 'explore' and not request.GET.q %}active{% endif %}" data-tip="Explore">
+      {% icon 'reels' 24 %}<span class="sr-only">Explore</span>
+    </a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'inbox' %}" class="side-link {% if url_name == 'inbox' or url_name == 'thread' %}active{% endif %}" data-tip="Messages">
+        {% icon 'messages' 24 %}<span class="sr-only">Messages</span>
+        {% if unread_messages %}<span class="badge">{{ unread_messages }}</span>{% endif %}
+      </a>
+    {% endif %}
+    <a href="{% url 'explore' %}" class="side-link" data-tip="Search" data-search-toggle>
+      {% icon 'search' 24 %}<span class="sr-only">Search</span>
+    </a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'notifications' %}" class="side-link {% if url_name == 'notifications' %}active{% endif %}" data-tip="Notifications">
+        {% if url_name == 'notifications' %}{% icon 'heart' 24 True %}{% else %}{% icon 'heart' 24 %}{% endif %}<span class="sr-only">Notifications</span>
+        {% if unread_notifications %}<span class="badge dot"></span>{% endif %}
+      </a>
+      <a href="{% url 'post_create' %}" class="side-link {% if url_name == 'post_create' %}active{% endif %}" data-tip="Create">
+        {% icon 'create' 24 %}<span class="sr-only">Create</span>
+      </a>
+      <a href="{% url 'profile' user.username %}" class="side-link {% if url_name == 'profile' and profile_user == user %}active{% endif %}" data-tip="Profile">
+        {% avatar user 24 %}<span class="sr-only">Profile</span>
+      </a>
+    {% endif %}
+  </nav>
+
+  <nav class="sidenav-extra" aria-label="More pages">
+    {% if user.is_authenticated %}
+      <a href="{% url 'story_create' %}" class="side-link" data-tip="Add story">{% icon 'camera' 24 %}<span class="sr-only">Add story</span></a>
+      <a href="{% url 'profile_saved' user.username %}" class="side-link" data-tip="Saved">{% icon 'save' 24 %}<span class="sr-only">Saved</span></a>
+    {% else %}
+      <a href="{% url 'login' %}" class="side-link" data-tip="Log in">{% icon 'login' 24 %}<span class="sr-only">Log in</span></a>
+      <a href="{% url 'signup' %}" class="side-link" data-tip="Sign up">{% icon 'user' 24 %}<span class="sr-only">Sign up</span></a>
+    {% endif %}
+    <a href="{% url 'explore' %}" class="side-link" data-tip="Trending">{% icon 'trend' 24 %}<span class="sr-only">Trending</span></a>
+  </nav>
+
+  <div class="dropdown sidenav-more">
+    <button class="side-link" type="button" data-dropdown aria-haspopup="true" aria-expanded="false" data-tip="More">
+      {% icon 'menu' 24 %}<span class="sr-only">More</span>
+    </button>
+    <div class="dropdown-menu up" role="menu">
+      {% if user.is_authenticated %}
+        <a href="{% url 'edit_profile' %}" role="menuitem">{% icon 'settings' 18 %} Settings</a>
+        <a href="{% url 'profile_saved' user.username %}" role="menuitem">{% icon 'save' 18 %} Saved</a>
+      {% endif %}
+      <a href="{% url 'about' %}" role="menuitem">{% icon 'explore' 18 %} About</a>
+      <a href="{% url 'help' %}" role="menuitem">{% icon 'comment' 18 %} Help</a>
+      <hr>
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+          <button type="submit" role="menuitem">{% icon 'logout' 18 %} Log out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}" role="menuitem">{% icon 'login' 18 %} Log in</a>
+        <a href="{% url 'signup' %}" role="menuitem">{% icon 'user' 18 %} Sign up</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+{# Slide-out search panel opened by the sidebar Search icon #}
+<div class="search-panel" id="search-panel" hidden>
+  <h2>Search</h2>
+  <form action="{% url 'explore' %}" method="get" role="search" class="search-panel-form">
+    <label for="panel-q" class="sr-only">Search</label>
+    <input id="panel-q" type="search" name="q" placeholder="Search users, places, captions" autocomplete="off">
+  </form>
+  <p class="muted small">Try a hashtag:</p>
+  <div class="search-tags">
+    <a href="{% url 'explore' %}?tag=travel">#travel</a>
+    <a href="{% url 'explore' %}?tag=car">#car</a>
+    <a href="{% url 'explore' %}?tag=hills">#hills</a>
+    <a href="{% url 'explore' %}?tag=food">#food</a>
+    <a href="{% url 'explore' %}?tag=art">#art</a>
+  </div>
+</div>
+
+{# Mobile top bar (the sidebar becomes a bottom tab bar on phones) #}
+<div class="mobile-top">
+  <a href="{% url 'home' %}" class="brand"><img src="{% static 'website/images/logo-mark.svg' %}" alt="" width="24" height="24"><span class="wordmark">Snapgram</span></a>
+  <div class="mobile-top-actions">
+    {% if user.is_authenticated %}
+      <a href="{% url 'notifications' %}" class="side-link" aria-label="Notifications">{% icon 'heart' 24 %}{% if unread_notifications %}<span class="badge dot"></span>{% endif %}</a>
+      <a href="{% url 'inbox' %}" class="side-link" aria-label="Messages">{% icon 'messages' 24 %}{% if unread_messages %}<span class="badge">{{ unread_messages }}</span>{% endif %}</a>
+    {% else %}
+      <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Log in</a>
+      <a href="{% url 'signup' %}" class="btn btn-link btn-sm">Sign up</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="page">
+  {% if not user.is_authenticated %}
+    <div class="guest-bar">
+      <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Log in</a>
+      <a href="{% url 'signup' %}" class="btn btn-link btn-sm">Sign up</a>
+    </div>
+  {% endif %}
+
+  {% if messages %}
+    <div class="toasts" aria-live="polite">
+      {% for message in messages %}
+        <div class="toast toast-{{ message.tags|default:'info' }}" role="status">
+          <span>{{ message }}</span>
+          <button type="button" class="toast-close" aria-label="Dismiss">{% icon 'close' 14 %}</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="site-main {% block main_class %}{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="Footer">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'explore' %}">Explore</a>
+      <a href="{% url 'about' %}">About</a>
+      <a href="{% url 'help' %}">Help</a>
+      <a href="{% url 'privacy' %}">Privacy</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'profile' user.username %}">My profile</a>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a href="{% url 'signup' %}">Sign up</a>
+      {% endif %}
+    </nav>
+    <p class="footer-copy">© {% now "Y" %} Snapgram · A Django web application mini project. Not affiliated with any real company.</p>
+  </footer>
+</div>
+
+{% if user.is_authenticated %}
+  {# Floating messages pill, bottom-right #}
+  {% if url_name != 'inbox' and url_name != 'thread' %}
+    <a href="{% url 'inbox' %}" class="dm-pill" aria-label="Messages">
+      <span class="dm-pill-icon">{% icon 'messages' 22 %}{% if unread_messages %}<span class="badge">{{ unread_messages }}</span>{% endif %}</span>
+      <strong>Messages</strong>
+      <span class="dm-pill-faces">
+        {% for p in dm_partners %}{% avatar p 24 %}{% endfor %}
+        <span class="dm-pill-more">{% icon 'more' 14 %}</span>
+      </span>
+    </a>
+  {% endif %}
+
+  <nav class="mobile-tabbar" aria-label="Mobile">
+    <a href="{% url 'home' %}">{% icon 'home' 26 %}<span class="sr-only">Home</span></a>
+    <a href="{% url 'explore' %}">{% icon 'search' 26 %}<span class="sr-only">Explore</span></a>
+    <a href="{% url 'post_create' %}">{% icon 'create' 26 %}<span class="sr-only">Create</span></a>
+    <a href="{% url 'inbox' %}">{% icon 'messages' 26 %}<span class="sr-only">Messages</span></a>
+    <a href="{% url 'profile' user.username %}">{% avatar user 26 %}<span class="sr-only">Profile</span></a>
+  </nav>
+{% endif %}
+
+{% endwith %}
+<script src="{% static 'website/js/app.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

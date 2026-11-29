@@ -1,0 +1,32 @@
+{% extends "website/base.html" %}
+{% block title %}Help Center{% endblock %}
+
+{% block content %}
+<div class="container narrow-wide prose">
+  <h1 class="page-title">Help Center</h1>
+  <p class="lead">Answers to common questions about using Snapgram.</p>
+
+  <details class="card faq" open>
+    <summary>How do I create an account?</summary>
+    <p>Go to <a href="{% url 'signup' %}">Sign up</a>, enter your email, full name, a username and a password (twice). You'll be logged in straight away.</p>
+  </details>
+  <details class="card faq">
+    <summary>How do I share a photo?</summary>
+    <p>Click the <strong>Create</strong> (+) icon in the header, choose an image, add a caption and press <strong>Share</strong>. Add #hashtags so people can find it on <a href="{% url 'explore' %}">Explore</a>.</p>
+  </details>
+  <details class="card faq">
+    <summary>How do likes, comments and saves work?</summary>
+    <p>Tap the heart (or double-tap the photo) to like. Use the comment box under a post to reply. The bookmark icon saves a post to your private <em>Saved</em> tab.</p>
+  </details>
+  <details class="card faq">
+    <summary>What are stories?</summary>
+    <p>Stories are photos that appear in the bar at the top of your feed for 24 hours. Add one from your profile menu → <em>Add story</em>.</p>
+  </details>
+  <details class="card faq" id="password">
+    <summary>I forgot my password</summary>
+    <p>This demo does not send emails, so password reset by email isn't available. An administrator can reset a password from the Django admin site.</p>
+  </details>
+
+  <p class="center"><a href="{% url 'home' %}" class="btn btn-outline">Back to Home</a></p>
+</div>
+{% endblock %}

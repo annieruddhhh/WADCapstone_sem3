@@ -1,0 +1,41 @@
+{% extends "website/base.html" %}
+{% load snap_tags %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+  <div class="card list-card">
+    <div class="list-head"><span></span><h1>Notifications</h1><span></span></div>
+    {% for n in items %}
+      <div class="user-row notif{% if not n.is_read %} unread{% endif %}">
+        <a href="{% url 'profile' n.actor.username %}">{% avatar n.actor 44 %}</a>
+        <p class="grow">
+          <a href="{% url 'profile' n.actor.username %}"><strong>{{ n.actor.username }}</strong></a>
+          {% if n.verb == 'like' %}liked your photo.
+          {% elif n.verb == 'comment' %}commented: {{ n.comment_text|truncatechars:60 }}
+          {% else %}started following you.{% endif %}
+          <span class="muted">{{ n.created_at|short_ago }}</span>
+        </p>
+        {% if n.post %}
+          <a href="{{ n.post.get_absolute_url }}" class="notif-thumb"><img src="{{ n.post.image.url }}" alt="Your post"></a>
+        {% elif n.verb == 'follow' %}
+          <form method="post" action="{% url 'follow_toggle' n.actor.username %}">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            {% if n.actor.pk in my_following %}
+              <button class="btn btn-grey btn-sm" type="submit">Following</button>
+            {% else %}
+              <button class="btn btn-primary btn-sm" type="submit">Follow back</button>
+            {% endif %}
+          </form>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="empty-state">
+        <div class="empty-icon">{% icon 'heart' 40 %}</div>
+        <h3>Activity on your posts</h3>
+        <p class="muted">When someone likes or comments on your posts, you'll see it here.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

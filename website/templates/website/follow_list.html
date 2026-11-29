@@ -1,0 +1,37 @@
+{% extends "website/base.html" %}
+{% load snap_tags %}
+{% block title %}{{ kind|title }} · @{{ profile_user.username }}{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+  <div class="card list-card">
+    <div class="list-head">
+      <a href="{% url 'profile' profile_user.username %}" class="icon-btn" title="Back to profile">{% icon 'back' 22 %}</a>
+      <h1>{{ kind|title }}</h1>
+      <span></span>
+    </div>
+    <div class="list-tabs">
+      <a href="{% url 'followers' profile_user.username %}" class="{% if kind == 'followers' %}active{% endif %}">Followers</a>
+      <a href="{% url 'following' profile_user.username %}" class="{% if kind == 'following' %}active{% endif %}">Following</a>
+    </div>
+    {% for person in people %}
+      <div class="user-row">
+        <a href="{% url 'profile' person.username %}">{% avatar person 44 %}</a>
+        <a class="grow" href="{% url 'profile' person.username %}"><strong>{{ person.username }}</strong><br><span class="muted">{{ person.profile.display_name }}</span></a>
+        {% if user.is_authenticated and person != user %}
+          <form method="post" action="{% url 'follow_toggle' person.username %}">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            {% if person.pk in my_following %}
+              <button class="btn btn-grey btn-sm" type="submit">Following</button>
+            {% else %}
+              <button class="btn btn-primary btn-sm" type="submit">Follow</button>
+            {% endif %}
+          </form>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="empty-state"><p class="muted">{% if kind == 'followers' %}No followers yet.{% else %}Not following anyone yet.{% endif %}</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

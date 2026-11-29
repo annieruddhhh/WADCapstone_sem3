@@ -1,0 +1,1 @@
+<span class="avatar{% if ring %} avatar-ring{% endif %}" style="--size: {{ size }}px">{% if profile.avatar %}<img src="{{ profile.avatar.url }}" alt="{{ u.username }}'s profile picture" width="{{ size }}" height="{{ size }}" loading="lazy">{% else %}<span class="avatar-fallback" aria-label="{{ u.username }}">{{ initials }}</span>{% endif %}</span>
