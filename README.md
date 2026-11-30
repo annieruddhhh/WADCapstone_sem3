@@ -106,6 +106,26 @@ Open http://127.0.0.1:8000/
 - Admin panel: `python manage.py createsuperuser`, then visit `/admin/`.
 - Run tests: `python manage.py test website`
 
+### Live demo (Vercel)
+The site is deployed at **https://snapgram-phi-eosin.vercel.app**.
+
+To deploy again (needs the [Vercel CLI](https://vercel.com/docs/cli) and access to the Vercel project):
+```bash
+# 1. Build the bundled demo data the live site starts from (folder is not in git)
+rm -rf vercel_data && mkdir vercel_data
+SNAPGRAM_DATA_DIR=vercel_data python manage.py migrate
+SNAPGRAM_DATA_DIR=vercel_data python manage.py seed_demo
+SNAPGRAM_DATA_DIR=vercel_data python manage.py add_scenery
+
+# 2. Deploy (DJANGO_SECRET_KEY is stored as a secret in the Vercel project)
+vercel deploy --prod
+```
+How it works: `vercel.json` runs `snapgram/wsgi.py` as a Python function, WhiteNoise serves the
+CSS/JS, and Django serves the photos. Vercel's disk is read-only, so each server instance copies
+`vercel_data/` into `/tmp` when it starts. **Limitation:** sign-ups, likes, comments and uploads on
+the live site are temporary — they reset to the demo data whenever Vercel restarts the instance.
+A hosted database (e.g. PostgreSQL) would be needed to keep them permanently.
+
 ## 8. Form Handling & Security
 - Login and Sign Up use `POST` with `{% csrf_token %}`; all other state changes (like, follow, comment, delete, logout) are POST too.
 - Server-side validation: required fields, valid email, unique email/username, username format, password and confirm password must match, Django password validators (length, common, numeric).

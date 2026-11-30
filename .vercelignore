@@ -1,0 +1,21 @@
+# Files Vercel should NOT upload.
+venv/
+__pycache__/
+*.pyc
+.git/
+.claude/
+.DS_Store
+.env
+
+# Local development data — the deployment uses vercel_data/ instead.
+# (Leading "/" = only the top-level folder; vercel_data/db.sqlite3 and
+# vercel_data/media/ must still be uploaded.)
+/db.sqlite3
+/media/
+/staticfiles/
+
+# Not needed on the live site.
+/submission_media/
+/student_tasks/
+/website/demo_photos/
+/website/tests.py

@@ -1,0 +1,12 @@
+{
+  "builds": [
+    {
+      "src": "snapgram/wsgi.py",
+      "use": "@vercel/python",
+      "config": { "maxLambdaSize": "150mb" }
+    }
+  ],
+  "routes": [
+    { "src": "/(.*)", "dest": "snapgram/wsgi.py" }
+  ]
+}
