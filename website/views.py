@@ -135,9 +135,12 @@ def top_hashtags(limit=10):
 # Explore & search (content page A)
 # ---------------------------------------------------------------------------
 
+
 def explore(request):
     query = request.GET.get("q", "").strip()
     tag = re.sub(r"\W", "", request.GET.get("tag", "")).lower()
+    sort = request.GET.get("sort", "popular")
+
     posts = annotated_posts(request.user)
     users = []
 
@@ -148,18 +151,27 @@ def explore(request):
             Q(username__icontains=query) | Q(profile__full_name__icontains=query)
         )[:12]
         posts = posts.filter(
-            Q(caption__icontains=query) | Q(location__icontains=query) | Q(author__username__icontains=query)
+            Q(caption__icontains=query)
+            | Q(location__icontains=query)
+            | Q(author__username__icontains=query)
         )
-    posts = posts.order_by("-like_count", "-created_at") if not (tag or query) else posts
+
+    if sort == "latest":
+        posts = posts.order_by("-created_at")
+    elif not (tag or query):
+        posts = posts.order_by("-like_count", "-created_at")
 
     page = Paginator(posts, 15).get_page(request.GET.get("page"))
+
     return render(request, "website/explore.html", {
         "page_obj": page,
         "query": query,
         "tag": tag,
         "users": users,
         "top_tags": top_hashtags(12),
+        "sort": sort,
     })
+
 
 
 # ---------------------------------------------------------------------------

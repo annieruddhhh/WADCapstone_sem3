@@ -18,6 +18,11 @@
     {% endfor %}
   </div>
 
+  <div class="chips">
+    <a class="chip {% if sort != 'latest' %}chip-active{% endif %}" href="?{% if tag %}tag={{ tag }}&{% elif query %}q={{ query|urlencode }}&{% endif %}sort=popular">🔥 Popular</a>
+    <a class="chip {% if sort == 'latest' %}chip-active{% endif %}" href="?{% if tag %}tag={{ tag }}&{% elif query %}q={{ query|urlencode }}&{% endif %}sort=latest">🕒 Latest</a>
+  </div>
+
   {% if tag %}
     <div class="tag-header">
       <div class="tag-circle">#</div>
